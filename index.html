@@ -1,0 +1,330 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; media-src blob:;">
+
+    <title>BreathQuest — The Breathing Adventure</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">B</div>
+            <div>
+                <h1>BreathQuest</h1>
+                <p>The breathing adventure</p>
+            </div>
+        </div>
+
+        <div class="session-status">
+            <span class="status-dot"></span>
+            <span id="status-badge" class="status status-uninitialized">
+                Uninitialized
+            </span>
+        </div>
+    </header>
+
+    <div id="error-banner" class="error-banner" hidden>
+        <span class="error-banner-code" id="error-code">—</span>
+        <span class="error-banner-message" id="error-message"></span>
+    </div>
+
+    <main class="app-layout">
+
+        <!-- Main game area -->
+        <section class="game-column">
+
+            <div class="welcome">
+                <div>
+                    <p class="eyebrow">YOUR NEXT ADVENTURE</p>
+                    <h2>Find your rhythm.<br><span>Explore the unknown.</span></h2>
+                    <p class="welcome-description">
+                        Your real-time breathing signal powers your journey.
+                        Stay comfortable, breathe naturally and explore.
+                    </p>
+                </div>
+
+                <div class="level-badge">
+                    <span>LEVEL</span>
+                    <strong id="game-level">01</strong>
+                </div>
+            </div>
+
+            <!-- Game scene -->
+            <section class="game-card">
+
+                <div class="game-scene" id="game-scene">
+
+                    <div class="scene-sky"></div>
+                    <div class="scene-stars"></div>
+
+                    <div class="scene-label">
+                        <span class="scene-indicator"></span>
+                        THE WHISPERING FOREST
+                    </div>
+
+                    <div class="scene-content">
+                        <div class="game-orb" id="game-orb">
+                            <div class="orb-inner">
+                                <span>✦</span>
+                            </div>
+                        </div>
+
+                        <div class="game-character" id="game-character">
+                            <div class="character-glow"></div>
+                            <div class="character-body">✧</div>
+                        </div>
+
+                        <div class="scene-message" id="game-state">
+                            <strong>Your journey awaits</strong>
+                            <span>Start a session to begin exploring.</span>
+                        </div>
+                    </div>
+
+                    <div class="scene-ground"></div>
+
+                    <div class="scene-footer">
+                        <span>BREATHQUEST WORLD 01</span>
+                        <span id="game-distance">0 m explored</span>
+                    </div>
+                </div>
+
+                <!-- Game progress -->
+                <div class="game-progress">
+                    <div class="progress-heading">
+                        <div>
+                            <span class="eyebrow">JOURNEY PROGRESS</span>
+                            <h3>Forest exploration</h3>
+                        </div>
+                        <strong id="game-progress-label">0%</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill" id="game-progress">
+                        </div>
+                    </div>
+
+                    <div class="progress-footer">
+                        <span>Journey begins</span>
+                        <span>Forest guardian</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Game controls -->
+            <section class="game-controls">
+                <div class="control-description">
+                    <span class="eyebrow">YOUR ADVENTURE</span>
+                    <strong>Ready when you are</strong>
+                    <p>Start the camera measurement to power the game.</p>
+                </div>
+
+                <div class="control-buttons">
+                    <button id="btn-start" class="btn-primary" type="button">
+                        <span>▶</span> Start Journey
+                    </button>
+
+                    <button id="btn-stop" class="btn-secondary"
+                            type="button" disabled>
+                        Stop
+                    </button>
+
+                    <button id="btn-reset" class="btn-secondary"
+                            type="button" disabled>
+                        Reset
+                    </button>
+                </div>
+            </section>
+
+            <!-- Live metrics -->
+            <section class="metrics-grid">
+
+                <div class="metric-card">
+                    <div class="metric-icon breathing-icon">≈</div>
+                    <div>
+                        <span class="metric-label">LIVE BREATHING</span>
+                        <div class="metric-value">
+                            <span id="readout-breathing">—</span>
+                            <small>BR/min</small>
+                        </div>
+                    </div>
+                    <span class="metric-live">LIVE</span>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon heart-icon">♡</div>
+                    <div>
+                        <span class="metric-label">PULSE RATE</span>
+                        <div class="metric-value">
+                            <span id="readout-pulse">—</span>
+                            <small>BPM</small>
+                        </div>
+                    </div>
+                    <span class="metric-live">LIVE</span>
+                </div>
+
+            </section>
+
+            <!-- SDK charts retained for real signal monitoring -->
+            <details class="signal-monitor">
+                <summary>Technical signal monitor</summary>
+
+                <div class="chart-grid">
+
+                    <div class="chart-panel">
+                        <div class="chart-header">
+                            <strong>Breathing Rate</strong>
+                            <span>BR/min</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-breathing-rate"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-panel">
+                        <div class="chart-header">
+                            <strong>Breathing Pleth Waveform</strong>
+                            <span>RAW</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-breathing-trace"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-panel" id="panel-pulse-rate">
+                        <div class="chart-header">
+                            <strong>Pulse Rate</strong>
+                            <span>BPM</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-pulse-rate"></canvas>
+                            <div class="chart-placeholder">
+                                Enable Cardio Measurements
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-panel" id="panel-arterial-pressure">
+                        <div class="chart-header">
+                            <strong>Arterial Pressure Trace</strong>
+                            <span>RAW</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-arterial-pressure"></canvas>
+                            <div class="chart-placeholder">
+                                Enable Cardio Measurements
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </details>
+
+        </section>
+
+        <!-- Camera and measurement panel -->
+        <aside class="side-column">
+
+            <section class="camera-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">SMARTSPECTRA SENSOR</p>
+                        <h3>Camera tracking</h3>
+                    </div>
+                    <span class="camera-tag">LOCAL DEVICE</span>
+                </div>
+
+                <div class="camera-preview">
+                    <video id="preview" autoplay playsinline muted></video>
+
+                    <div class="camera-overlay">
+                        <span class="camera-corner top-left"></span>
+                        <span class="camera-corner top-right"></span>
+                        <span class="camera-corner bottom-left"></span>
+                        <span class="camera-corner bottom-right"></span>
+                    </div>
+
+                    <div id="validation" class="hint">
+                        Click Start Journey when ready.
+                    </div>
+                </div>
+
+                <p class="camera-help">
+                    Position your face in the camera view and maintain
+                    comfortable lighting.
+                </p>
+            </section>
+
+            <section class="sensor-card">
+                <p class="eyebrow">MEASUREMENT SETTINGS</p>
+                <h3>Signal selection</h3>
+
+                <div class="sensor-option sensor-selected">
+                    <span class="sensor-check">✓</span>
+                    <div>
+                        <strong>Breathing</strong>
+                        <p>Always enabled</p>
+                    </div>
+                </div>
+
+                <label class="sensor-option" for="m-cardio">
+                    <input type="checkbox" id="m-cardio">
+                    <div>
+                        <strong>Cardio measurements</strong>
+                        <p>Pulse rate and arterial pressure</p>
+                    </div>
+                </label>
+
+                <label class="sensor-option" for="m-face">
+                    <input type="checkbox" id="m-face">
+                    <div>
+                        <strong>Face metrics</strong>
+                        <p>Landmarks and expressions</p>
+                    </div>
+                </label>
+            </section>
+
+            <section class="how-card">
+                <div class="how-icon">✧</div>
+                <h3>How it works</h3>
+                <p>
+                    BreathQuest uses live breathing measurements from
+                    SmartSpectra to influence game progression.
+                </p>
+                <p>
+                    This is an experimental wellness experience,
+                    not a medical assessment.
+                </p>
+            </section>
+
+            <section class="privacy-card">
+                <strong>Camera and privacy</strong>
+                <p>
+                    Camera access begins when you start a measurement.
+                    Camera frames are processed through the SmartSpectra
+                    pipeline to generate signals. Review Presage's
+                    privacy information for processing and retention details.
+                </p>
+            </section>
+
+        </aside>
+
+    </main>
+
+    <footer>
+        <span>BREATHQUEST © 2026</span>
+        <span>Powered by Presage SmartSpectra SDK</span>
+    </footer>
+
+    <script src="./dist/renderer.bundle.js"></script>
+
+</body>
+</html>
